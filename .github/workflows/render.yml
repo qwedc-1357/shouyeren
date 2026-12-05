@@ -42,11 +42,19 @@ jobs:
           git config user.name "minis-bot"
           BLOB=$(git hash-object -w out/e1.mp4)
           TREE=$(printf '100644 blob %s\te1.mp4\n' "$BLOB" | git mktree)
-          PARENT=$(git ls-remote origin refs/heads/render-out | cut -f1)
-          if [ -n "$PARENT" ]; then
-            COMMIT=$(git commit-tree "$TREE" -p "$PARENT" -m "render e1 ${GITHUB_SHA::7}")
-          else
-            COMMIT=$(git commit-tree "$TREE" -m "render e1 ${GITHUB_SHA::7}")
-          fi
-          git push origin "$COMMIT:refs/heads/render-out"
+          for i in 1 2 3 4 5; do
+            PARENT=$(git ls-remote origin refs/heads/render-out | cut -f1)
+            if [ -n "$PARENT" ]; then
+              COMMIT=$(git commit-tree "$TREE" -p "$PARENT" -m "render e1 ${GITHUB_SHA::7}")
+            else
+              COMMIT=$(git commit-tree "$TREE" -m "render e1 ${GITHUB_SHA::7}")
+            fi
+            git push -f origin "$COMMIT:refs/heads/render-out" && break
+            echo "retry $i"; sleep 15
+          done
           echo "pushed $COMMIT"
+      - name: artifact backup
+        uses: actions/upload-artifact@v4
+        with:
+          name: e1-mp4
+          path: out/e1.mp4
