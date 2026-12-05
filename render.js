@@ -44,7 +44,7 @@ $('rnote').textContent = E.roster.note;
 // 光标涟漪
 const ripples = E.clicks.map(t => {
   const r = document.createElement('div'); r.className = 'ripple';
-  $('stage').appendChild(r); return { t, el: r };
+  $('cam').appendChild(r); return { t, el: r };
 });
 
 // ---------- render(t) ----------
@@ -157,14 +157,38 @@ function render(t) {
     r.el.style.left = (cx - s / 2) + 'px'; r.el.style.top = (cy - s / 2) + 'px';
   }
 
+  // 镜头
+  const CM = E.cam; let ci = 0;
+  for (let i = 0; i < CM.length - 1; i++) if (t >= CM[i][0]) ci = i;
+  const c0 = CM[ci], c1 = CM[Math.min(ci + 1, CM.length - 1)];
+  const ck2 = ease(clamp((t - c0[0]) / Math.max(0.001, c1[0] - c0[0]), 0, 1));
+  const z = lerp(c0[3], c1[3], ck2), fx = lerp(c0[1], c1[1], ck2), fy = lerp(c0[2], c1[2], ck2);
+  let tx = W / 2 - fx * z, ty = H / 2 - fy * z;
+
   // 故障
   const g0 = E.glitch[0], g1 = E.glitch[1];
   if (t >= g0 && t <= g1) {
     const q = win01(t, g0, g1, 0.4);
     const jx = ((Math.floor(t * 12) % 2) ? 2.5 : -2.5) * q, jy = ((Math.floor(t * 17) % 2) ? 1.5 : -1.5) * q;
+    tx += jx * 4; ty += jy * 3;
     cw.style.transform = `translate(${jx}px,${jy}px)`;
     $('glitchbar').style.opacity = 0.5 * q;
   } else { $('glitchbar').style.opacity = 0; }
+  $('cam').style.transform = `translate(${tx.toFixed(2)}px,${ty.toFixed(2)}px) scale(${z.toFixed(4)})`;
+
+  // 闪白转场
+  let fo = 0;
+  for (const f of E.flash) if (t >= f[0] && t <= f[1]) fo = Math.max(fo, 1 - seg(t, f[0], f[1]));
+  $('flash').style.opacity = fo * 0.85;
+
+  // 字幕
+  let subT = null;
+  for (const s of E.subs) if (t >= s.s && t <= s.e) subT = s;
+  const subEl = $('sub');
+  if (subT) {
+    const k = Math.min(seg(t, subT.s, subT.s + 0.4), 1 - seg(t, subT.e - 0.4, subT.e));
+    subEl.textContent = subT.text; subEl.style.opacity = k;
+  } else subEl.style.opacity = 0;
 
   // 片尾
   const o = E.outro;

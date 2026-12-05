@@ -13,19 +13,7 @@ function add(t0, len, fn, g = 1) { // 写入样本
 function env(t, a, d) { return t < a ? t / a : Math.exp(-(t - a) / d); }
 function noise() { let z = 12345; return () => { z = (z * 1103515245 + 12345) & 0x7fffffff; return z / 0x3fffffff - 1; }; }
 
-// 1) 暗调 drone：55Hz 双失谐 + 110Hz + 低通噪声，随场景起伏
-const nzw = noise();
-add(9, DUR - 9, tt => {
-  let g = 0.05 + 0.02 * Math.sin(tt * 0.13);
-  if (tt > 86 && tt < 90) g += 0.10 * Math.exp(-(tt - 86) * 0.5);           // 故障涌起
-  if (tt > 101 && tt < 108) g += 0.035;                                     // 长思考
-  if (tt > 163 && tt < 178) g += 0.045;                                     // 名册
-  if (tt > 181 && tt < 190) g += 0.075;                                     // 9 秒思考（张力顶点）
-  if (tt > 202) g *= Math.exp(-(tt - 202) * 1.2);                           // 片尾收
-  const f = 55 + (tt > 181 && tt < 190 ? 2.2 : 0);
-  return g * (Math.sin(TAU * f * tt) + Math.sin(TAU * (f + 0.7) * tt) * 0.8 + Math.sin(TAU * f * 2 * tt) * 0.35
-    + nzw() * 0.12);
-});
+// 1) 暗调 drone：已移除（BGM 改用网上 CC0 素材，见 render.yml bgm 步骤）
 
 // 2) 心跳：关键时刻 40Hz 双跳
 [[86, 4], [87.4, 4], [138.5, 3], [140, 3], [188, 5], [189.3, 5], [199, 4], [200.3, 4]]
@@ -87,5 +75,5 @@ for (let i = 0; i < N; i++) {
   buf.writeInt16LE(Math.max(-32768, Math.min(32767, r * 32767)), 44 + i * 4 + 2);
 }
 fs.mkdirSync('audio', { recursive: true });
-fs.writeFileSync('audio/final.wav', buf);
-console.log('audio/final.wav written', DUR + 's', (buf.length / 1e6).toFixed(1) + 'MB');
+fs.writeFileSync('audio/sfx.wav', buf);
+console.log('audio/sfx.wav written', DUR + 's', (buf.length / 1e6).toFixed(1) + 'MB');

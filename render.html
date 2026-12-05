@@ -97,6 +97,12 @@ html,body { width:1920px; height:1080px; overflow:hidden; background:#0d1117;
 #cursor { position:absolute; width:26px; z-index:50; opacity:0; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 .ripple { position:absolute; width:14px; height:14px; border:2.5px solid rgba(255,255,255,.85); border-radius:50%; z-index:49; }
 #blacklayer { position:absolute; inset:0; background:#000; z-index:60; opacity:1; }
+#flash { position:absolute; inset:0; background:#fff; opacity:0; z-index:55; pointer-events:none; }
+#sub { position:absolute; left:0; right:0; bottom:96px; text-align:center; z-index:65; pointer-events:none;
+  font-size:38px; font-weight:bold; color:#fff; letter-spacing:2px; padding:0 80px;
+  text-shadow:0 0 6px rgba(0,0,0,.9), 2px 2px 0 #000, -2px 2px 0 #000, 2px -2px 0 #000, -2px -2px 0 #000; opacity:0; }
+#cam { position:absolute; inset:0; transform-origin:0 0; will-change:transform; overflow:hidden; }
+#cam > #desktop { position:absolute; inset:0; }
 #datesub { position:absolute; width:100%; top:46%; text-align:center; color:#e8d5a3; font-size:46px; letter-spacing:12px; z-index:61; font-variant-numeric:tabular-nums; }
 #epcard { position:absolute; inset:0; background:#000; z-index:62; opacity:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px; }
 #epcard .t1 { color:#f0ede6; font-size:52px; letter-spacing:10px; }
@@ -107,6 +113,7 @@ html,body { width:1920px; height:1080px; overflow:hidden; background:#0d1117;
 </style></head>
 <body>
 <div id="stage">
+<div id="cam">
   <div id="desktop">
     <div class="dicon" style="left:40px;top:90px"><div class="ico folder"></div>外婆的旧物</div>
     <div class="dicon" style="left:40px;top:220px"><div class="ico usb"></div>守夜03</div>
@@ -146,7 +153,10 @@ html,body { width:1920px; height:1080px; overflow:hidden; background:#0d1117;
 
   <div id="glitchbar"></div>
   <svg id="cursor" viewBox="0 0 24 24"><path d="M5 3 L5 19 L10 14.5 L13 21 L15.5 20 L12.5 13.5 L19 13 Z" fill="#111" stroke="#fff" stroke-width="1.6"/></svg>
+</div>
   <div id="blacklayer"></div>
+  <div id="flash"></div>
+  <div id="sub"></div>
   <div id="datesub"></div>
   <div id="epcard"><div class="t1" id="epT1"></div><div id="outrotease"></div><div class="t2" id="epT2"></div></div>
 </div>
