@@ -23,7 +23,7 @@ jobs:
         run: node gen_audio.mjs
       - name: bgm
         run: |
-          ffmpeg -y -i music/ambient_horror.ogg -filter_complex "[0:a]aloop=loop=12:size=2e9,atrim=0:212,volume=0.55,afade=t=in:d=2.5,afade=t=out:st=205:d=5[main];[1:a]atrim=0:212,lowpass=f=900,volume=0.35,afade=t=in:st=160:d=8,afade=t=out:st=200:d=10[eer];[main][eer]amix=inputs=2:duration=first:normalize=0,aformat=sample_rates=44100:channel_layouts=stereo" audio/bgm.wav
+          ffmpeg -y -stream_loop 12 -i music/ambient_horror.ogg -i music/atmos_eerie.ogg -t 212 -filter_complex "[0:a]volume=0.55,afade=t=in:d=2.5,afade=t=out:st=205:d=5[main];[1:a]atrim=0:212,lowpass=f=900,volume=0.35,afade=t=in:st=160:d=8,afade=t=out:st=200:d=10[eer];[main][eer]amix=inputs=2:duration=first:normalize=0[a]" -map "[a]" audio/bgm.wav
       - name: mix
         run: |
           ffmpeg -y -i audio/bgm.wav -i audio/sfx.wav -filter_complex "amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.9" audio/final.wav
