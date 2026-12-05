@@ -43,6 +43,7 @@ jobs:
           BLOB=$(git hash-object -w out/e1.mp4)
           TREE=$(printf '100644 blob %s\te1.mp4\n' "$BLOB" | git mktree)
           for i in 1 2 3 4 5; do
+            git fetch origin render-out >/dev/null 2>&1 || true
             PARENT=$(git ls-remote origin refs/heads/render-out | cut -f1)
             if [ -n "$PARENT" ]; then
               COMMIT=$(git commit-tree "$TREE" -p "$PARENT" -m "render e1 ${GITHUB_SHA::7}")
