@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="zh"><head><meta charset="utf-8">
+<style>
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:1920px; height:1080px; overflow:hidden; background:#0d1117;
+  font-family:'Noto Sans CJK SC','Noto Sans SC',sans-serif; }
+#stage { position:relative; width:1920px; height:1080px; }
+.serif { font-family:'Noto Serif CJK SC','Noto Serif SC',serif; }
+
+/* ---------- 桌面（XP Bliss） ---------- */
+#desktop { position:absolute; inset:0; opacity:0;
+  background:linear-gradient(180deg,#1868c8 0%,#3f8ede 34%,#7db9e8 52%,#8ec66f 54%,#5d9948 72%,#3e7d33 100%); }
+#desktop::before { content:''; position:absolute; left:0; right:0; top:46%; height:18%;
+  background:radial-gradient(ellipse 90% 100% at 30% 0%, rgba(255,255,255,.25), transparent 70%); }
+#desktop::after { content:''; position:absolute; inset:0;
+  background:radial-gradient(ellipse 60% 30% at 70% 52%, rgba(255,255,255,.3), transparent 75%); }
+.dicon { position:absolute; width:110px; text-align:center; color:#fff; font-size:15px; line-height:1.4;
+  text-shadow:1px 1px 2px rgba(0,0,0,.8); }
+.ico { width:48px; height:48px; margin:0 auto 6px; border-radius:6px; position:relative; }
+.ico.folder { background:linear-gradient(160deg,#f7d060,#e0a52e); box-shadow:1px 2px 4px rgba(0,0,0,.4); }
+.ico.folder::before { content:''; position:absolute; left:8px; right:8px; top:9px; height:11px; border-radius:3px 3px 0 0; background:#c8912a; }
+.ico.folder::after { content:''; position:absolute; left:8px; right:8px; top:16px; bottom:9px; border-radius:2px; background:rgba(255,255,255,.4); }
+.ico.usb { background:linear-gradient(160deg,#b9c2d4,#78829a); box-shadow:1px 2px 4px rgba(0,0,0,.4); }
+.ico.usb::before { content:''; position:absolute; left:13px; right:13px; top:8px; height:14px; background:#dfe6f0; border-radius:2px; }
+.ico.usb::after { content:''; position:absolute; left:13px; right:13px; bottom:8px; height:16px; background:#f2f5fa; border-radius:2px; }
+.ico.claude { background:linear-gradient(160deg,#e88a6d,#d97757); box-shadow:1px 2px 4px rgba(0,0,0,.4); }
+.ico.claude svg, .ast svg { width:30px; height:30px; }
+.dicon .ico { display:block; }
+#taskbar { position:absolute; left:0; right:0; bottom:0; height:40px; z-index:20;
+  background:linear-gradient(180deg,#3168d5 0%,#4993e6 12%,#2159c9 50%,#1941a5 100%);
+  display:flex; align-items:center; color:#fff; font-size:14px; }
+#startBtn { height:40px; padding:0 26px 0 18px; margin-right:14px; display:flex; align-items:center; gap:8px; font-style:italic; font-weight:bold; font-size:17px;
+  background:linear-gradient(180deg,#5eb84a 0%,#379a2b 45%,#2c7d22 100%); border-radius:0 14px 14px 0; box-shadow:2px 0 6px rgba(0,0,0,.35); }
+#startBtn .flag { width:16px; height:16px; display:inline-block;
+  background:conic-gradient(from 0deg at 50% 50%, #f65314 0 25%, #7cbb00 0 50%, #00a1f1 0 75%, #ffbb00 0); border-radius:2px; transform:skewX(-6deg); }
+#taskbar .tray { margin-left:auto; height:100%; display:flex; align-items:center; padding:0 14px;
+  background:linear-gradient(180deg,#1e8bd8 0%,#0f6fc0 100%); box-shadow:inset 2px 0 4px rgba(0,0,0,.3); }
+
+/* ---------- 窗口通用（XP Luna） ---------- */
+.win { position:absolute; background:#f6f3ec; border-radius:8px 8px 4px 4px; box-shadow:0 18px 60px rgba(0,0,0,.5); overflow:hidden; border:1px solid #0831d9; }
+.winbar { height:30px; display:flex; align-items:center; padding:0 10px; gap:8px; font-size:14px; font-weight:bold; color:#fff;
+  background:linear-gradient(180deg,#0a53d7 0%,#3a81f3 8%,#0f52c8 40%,#0a45b5 88%,#2f6fe0 100%); text-shadow:1px 1px 2px rgba(0,0,0,.5); }
+.winbar .xbtn { margin-left:auto; width:20px; height:18px; border-radius:3px; background:linear-gradient(180deg,#f2a08b,#d6532f);
+  border:1px solid #fff; color:#fff; font-size:12px; display:flex; align-items:center; justify-content:center; font-weight:normal; }
+
+/* ---------- 资源管理器（XP） ---------- */
+#explorer { width:640px; height:420px; left:560px; top:220px; opacity:0; background:#fff; }
+.frow { display:flex; align-items:center; gap:14px; padding:12px 24px; font-size:17px; color:#33302b; border-bottom:1px solid #eee9df; }
+.frow .fico { width:24px; height:20px; position:relative; background:linear-gradient(160deg,#f7d060,#e0a52e); border-radius:2px; }
+.frow .fico::after { content:''; position:absolute; left:3px; right:3px; top:5px; bottom:4px; background:rgba(255,255,255,.5); border-radius:1px; }
+.frow.txt .fico { background:linear-gradient(160deg,#ffffff,#dfe4ee); border:1px solid #b9c2d4; }
+.frow.txt .fico::after { content:''; position:absolute; left:5px; right:5px; top:4px; height:2px; background:#8a93a6; box-shadow:0 5px 0 #8a93a6, 0 10px 0 #8a93a6; }
+
+/* ---------- Claude 窗口 ---------- */
+#claudeWin { left:200px; top:60px; width:1520px; height:930px; background:#f5f3ee; opacity:0; }
+#clHead { height:64px; display:flex; align-items:center; padding:0 28px; gap:12px; border-bottom:1px solid #e5e1d8; background:#f5f3ee; }
+#clLogo { font-size:24px; letter-spacing:.5px; color:#1f1e1c; }
+.ast { color:#d97757; font-size:26px; }
+#modelBadge { margin-left:auto; background:#ece8df; color:#5a564e; font-size:14px; padding:5px 14px; border-radius:16px; }
+#chat { position:absolute; top:64px; bottom:118px; left:0; right:0; overflow:hidden; padding:26px 80px; }
+.msg { max-width:1040px; margin:0 0 22px; font-size:20px; line-height:1.65; color:#2b2925; }
+.msg.u { margin-left:auto; background:#ece5d8; border-radius:16px; padding:14px 22px; }
+.msg.c { padding-left:40px; position:relative; }
+.msg.c .av { position:absolute; left:0; top:2px; color:#d97757; font-size:22px; }
+.mono { font-family:'Noto Sans Mono CJK SC',monospace; background:#191714; color:#e8d5a3; border-radius:10px;
+  padding:14px 20px; margin:10px 0; font-size:19px; line-height:1.7; }
+.caret { display:inline-block; width:9px; height:22px; background:#d97757; vertical-align:-3px; }
+.think { color:#8a857b; font-size:18px; padding:10px 22px; font-style:normal; }
+.think .a { display:inline-block; color:#d97757; }
+.chip { display:inline-flex; align-items:center; gap:8px; background:#ece5d8; border-radius:10px; padding:8px 16px; font-size:16px; color:#4a4640; margin-bottom:10px; }
+#composer { position:absolute; left:80px; right:80px; bottom:52px; height:58px; background:#ffffff; border:1.5px solid #ddd8cd;
+  border-radius:14px; display:flex; align-items:center; padding:0 18px; color:#a09a8e; font-size:19px; }
+#sendBtn { position:absolute; right:88px; bottom:60px; width:42px; height:42px; border-radius:12px; background:#1f1e1c; color:#fff;
+  display:flex; align-items:center; justify-content:center; font-size:20px; }
+#clFoot { position:absolute; bottom:14px; width:100%; text-align:center; font-size:13px; color:#b3ada0; }
+
+/* ---------- 遗物清单浮层 ---------- */
+#checklist { left:610px; top:170px; width:700px; height:430px; opacity:0; }
+#checklist .body { padding:26px 34px; font-size:20px; line-height:2.1; color:#3a362f; }
+#checklist h3 { font-size:22px; margin-bottom:14px; color:#2b2823; }
+
+/* ---------- 名册浮层 ---------- */
+#roster { position:absolute; inset:0; background:rgba(8,10,14,.72); opacity:0; }
+#paper { position:absolute; left:430px; top:60px; width:1060px; height:960px; background:linear-gradient(175deg,#f4eeda,#ece3c8);
+  border-radius:4px; box-shadow:0 30px 90px rgba(0,0,0,.6); padding:60px 90px; transform-origin:52% 42%; }
+#paper h2 { font-size:34px; text-align:center; letter-spacing:6px; color:#3c352a; margin-bottom:8px; }
+#paper .sub { text-align:center; font-size:16px; color:#8d8267; margin-bottom:34px; letter-spacing:2px; }
+.rrow { display:flex; align-items:baseline; gap:26px; padding:15px 8px; border-bottom:1.5px solid #d9cfae; font-size:26px; color:#333a45; position:relative; }
+.rrow .no { width:44px; color:#8d8267; font-size:19px; }
+.rrow .nm { letter-spacing:4px; }
+.strike { position:absolute; left:78px; height:3.5px; background:#b3261e; top:52%; width:0; box-shadow:0 0 1px rgba(120,10,5,.6); }
+.fold { position:absolute; right:-6px; top:-8px; width:34px; height:40px;
+  background:linear-gradient(225deg,#f4eeda 46%,#d9cfae 50%,#c8bc97 100%); box-shadow:-3px 3px 6px rgba(80,60,20,.25); }
+#rnote { position:absolute; bottom:44px; left:90px; font-size:17px; color:#9a8f70; }
+
+/* ---------- 光标 / 字幕 / 片头尾 ---------- */
+#cursor { position:absolute; width:26px; z-index:50; opacity:0; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+.ripple { position:absolute; width:14px; height:14px; border:2.5px solid rgba(255,255,255,.85); border-radius:50%; z-index:49; }
+#blacklayer { position:absolute; inset:0; background:#000; z-index:60; opacity:1; }
+#datesub { position:absolute; width:100%; top:46%; text-align:center; color:#e8d5a3; font-size:46px; letter-spacing:12px; z-index:61; font-variant-numeric:tabular-nums; }
+#epcard { position:absolute; inset:0; background:#000; z-index:62; opacity:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:30px; }
+#epcard .t1 { color:#f0ede6; font-size:52px; letter-spacing:10px; }
+#epcard .t2 { color:#8a857b; font-size:24px; letter-spacing:4px; }
+#outrotease { color:#b8a86a; font-size:26px; letter-spacing:6px; }
+#glitchbar { position:absolute; inset:0; z-index:55; opacity:0; pointer-events:none;
+  background:repeating-linear-gradient(0deg, rgba(255,60,40,.06) 0 3px, transparent 3px 7px); }
+</style></head>
+<body>
+<div id="stage">
+  <div id="desktop">
+    <div class="dicon" style="left:40px;top:90px"><div class="ico folder"></div>外婆的旧物</div>
+    <div class="dicon" style="left:40px;top:220px"><div class="ico usb"></div>守夜03</div>
+    <div class="dicon" style="left:40px;top:350px"><div class="ico claude"><svg viewBox="0 0 24 24"><g stroke="#fff" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="4.2" y1="7.5" x2="19.8" y2="16.5"/><line x1="19.8" y1="7.5" x2="4.2" y2="16.5"/></g></svg></div>Claude</div>
+    <div id="taskbar"><span id="startBtn"><span class="flag"></span>start</span><span>守夜03 (FAT16)</span><span class="tray"><span id="clock">23:47</span></span></div>
+  </div>
+
+  <div id="explorer" class="win">
+    <div class="winbar"><span>外婆的旧物</span><span class="xbtn">×</span></div>
+    <div class="frow txt"><span class="fico"></span>遗物清单.txt</div>
+    <div class="frow"><span class="fico"></span>照片</div>
+    <div class="frow"><span class="fico"></span>信（未寄）</div>
+    <div class="frow"><span class="fico"></span>老电脑（防尘罩）</div>
+  </div>
+
+  <div id="checklist" class="win">
+    <div class="winbar"><span>遗物清单.txt - 记事本</span><span class="xbtn">×</span></div>
+    <div class="body" id="clBody"></div>
+  </div>
+
+  <div id="claudeWin" class="win">
+    <div id="clHead"><span class="ast"><svg viewBox="0 0 24 24" style="width:24px;height:24px;vertical-align:-4px"><g stroke="#d97757" stroke-width="2.8" stroke-linecap="round"><line x1="12" y1="3" x2="12" y2="21"/><line x1="4.2" y1="7.5" x2="19.8" y2="16.5"/><line x1="19.8" y1="7.5" x2="4.2" y2="16.5"/></g></svg></span><span id="clLogo" class="serif">Claude</span><span id="modelBadge">Opus 5.5</span></div>
+    <div id="chat"></div>
+    <div id="composer"><span id="cText"></span></div>
+    <div id="sendBtn">↑</div>
+    <div id="clFoot">Claude 可能会出错，请核实重要信息。</div>
+  </div>
+
+  <div id="roster">
+    <div id="paper">
+      <h2 id="rtitle"></h2>
+      <div class="sub">档案编号 01 · 镇中心小学档案室 · 1990-2004</div>
+      <div id="rrows"></div>
+      <div id="rnote"></div>
+    </div>
+  </div>
+
+  <div id="glitchbar"></div>
+  <svg id="cursor" viewBox="0 0 24 24"><path d="M5 3 L5 19 L10 14.5 L13 21 L15.5 20 L12.5 13.5 L19 13 Z" fill="#111" stroke="#fff" stroke-width="1.6"/></svg>
+  <div id="blacklayer"></div>
+  <div id="datesub"></div>
+  <div id="epcard"><div class="t1" id="epT1"></div><div id="outrotease"></div><div class="t2" id="epT2"></div></div>
+</div>
+<script src="events.js"></script>
+<script src="render.js"></script>
+</body></html>
